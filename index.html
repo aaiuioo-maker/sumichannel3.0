@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>sumichannel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--cyan:#00c8ff;--bg:#04080f;--line2:rgba(0,200,255,.06);}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:#fff}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.12) 3px,rgba(0,0,0,.12) 4px);pointer-events:none;z-index:9999;}
+#opening{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);z-index:500;cursor:pointer;overflow:hidden;}
+.op-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:80px 80px;}
+.op-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,transparent 30%,rgba(4,8,15,.85) 100%);pointer-events:none;}
+.lb{position:absolute;left:0;right:0;height:60px;background:#000}
+.lb-top{top:0}.lb-bot{bottom:0}
+.mark{position:absolute;width:32px;height:32px;opacity:.5}
+.mark-tl{top:28px;left:28px;border-top:1px solid var(--cyan);border-left:1px solid var(--cyan)}
+.mark-tr{top:28px;right:28px;border-top:1px solid var(--cyan);border-right:1px solid var(--cyan)}
+.mark-bl{bottom:28px;left:28px;border-bottom:1px solid var(--cyan);border-left:1px solid var(--cyan)}
+.mark-br{bottom:28px;right:28px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan)}
+.op-eyebrow{font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--cyan);opacity:0;animation:fadeIn .5s 1.2s forwards;position:relative;z-index:1;margin-bottom:1.6rem;}
+.op-title-wrap{position:relative;z-index:1;text-align:center}
+.op-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,18vw,9rem);letter-spacing:.04em;color:#fff;line-height:1;opacity:0;animation:titleIn .9s .3s cubic-bezier(.16,1,.3,1) forwards;position:relative;display:inline-block;}
+.op-title::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;animation:fadeIn .6s 1s forwards;}
+.op-tagline{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.35);opacity:0;animation:fadeIn .5s 1.5s forwards;position:relative;z-index:1;margin-top:1.4rem;}
+.op-prompt{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);opacity:0;animation:blink 1.4s 2.2s infinite,fadeIn .4s 2.2s forwards;position:relative;z-index:1;margin-top:2.8rem;}
+#main{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem 4rem;gap:1.6rem;position:relative;z-index:1;overflow-y:auto;}
+.main-bg-glow{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(ellipse,rgba(0,150,200,.07) 0%,transparent 70%);pointer-events:none;}
+.m-corner{position:fixed;width:28px;height:28px;opacity:.25}
+.m-tl{top:18px;left:18px;border-top:1px solid var(--cyan);border-left:1px solid var(--cyan)}
+.m-br{bottom:18px;right:18px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan)}
+.m-eyebrow{font-size:.6rem;letter-spacing:.38em;text-transform:uppercase;color:rgba(0,200,255,.5)}
+.m-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,10vw,4rem);letter-spacing:.08em;color:#fff;text-align:center;}
+.m-title span{color:var(--cyan)}
+.m-rule{width:160px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4;}
+.vlist{display:flex;flex-direction:column;gap:.5rem;width:100%;max-width:460px;max-height:56vh;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(0,200,255,.25) transparent;}
+.vlist::-webkit-scrollbar{width:2px}
+.vlist::-webkit-scrollbar-thumb{background:rgba(0,200,255,.3);border-radius:2px}
+.vrow{display:flex;align-items:center;gap:.9rem;padding:.85rem 1.1rem;background:rgba(0,200,255,.03);border:1px solid rgba(0,200,255,.1);border-left:2px solid rgba(0,200,255,.4);color:#fff;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:300;letter-spacing:.03em;text-align:left;cursor:pointer;width:100%;transition:background .2s,border-color .2s,padding-left .2s;position:relative;overflow:hidden;}
+.vrow::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,200,255,.06),transparent);opacity:0;transition:opacity .2s;}
+.vrow:hover{background:rgba(0,200,255,.07);border-color:rgba(0,200,255,.5);padding-left:1.5rem}
+.vrow:hover::before{opacity:1}
+.vrow:hover .vrow-num{color:var(--cyan)}
+.vrow:hover .vrow-arrow{color:var(--cyan);transform:translateX(3px)}
+.vrow-num{font-size:.55rem;letter-spacing:.12em;color:rgba(0,200,255,.4);font-weight:400;min-width:18px;flex-shrink:0;transition:color .2s;}
+.vrow-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vrow-arrow{font-size:.75rem;color:rgba(255,255,255,.25);transition:color .2s,transform .2s;flex-shrink:0;}
+.yticon{width:13px;height:13px;flex-shrink:0;opacity:.45}
+.ytpath{fill:#fff}
+.m-foot{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.18);margin-top:.4rem}
+.genre-head{font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(0,200,255,.5);padding:.5rem 0 .3rem 1.1rem;border-bottom:1px solid rgba(0,200,255,.12);width:100%;margin-top:.4rem;}
+#mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);z-index:600;align-items:center;justify-content:center;padding:1.5rem;}
+#mbg.open{display:flex}
+#mbox{background:#06101c;border:1px solid rgba(0,200,255,.2);border-top:1px solid rgba(0,200,255,.5);width:100%;max-width:420px;padding:2rem;position:relative;animation:fadeUp .3s both;}
+#mbox::before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.mclose{position:absolute;top:.9rem;right:.9rem;background:none;border:none;color:rgba(255,255,255,.3);font-size:1rem;cursor:pointer;transition:color .2s;line-height:1;}
+.mclose:hover{color:var(--cyan)}
+.mnum{font-size:.55rem;letter-spacing:.2em;color:rgba(0,200,255,.5);margin-bottom:.5rem;font-weight:400}
+.mtitle{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.05em;color:#fff;margin-bottom:1rem;line-height:1.2;}
+.mrule{width:100%;height:1px;background:rgba(0,200,255,.15);margin-bottom:1rem}
+.mdesc{font-size:.83rem;color:rgba(255,255,255,.55);line-height:1.9;margin-bottom:1.8rem;font-weight:300}
+.mplay{display:flex;align-items:center;justify-content:center;gap:.7rem;width:100%;padding:.9rem;background:transparent;border:1px solid rgba(0,200,255,.4);color:var(--cyan);font-family:'Inter',sans-serif;font-size:.75rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s,color .2s;}
+.mplay:hover{background:rgba(0,200,255,.1);border-color:var(--cyan);color:#fff}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes titleIn{from{opacity:0;transform:scaleX(1.06) skewX(-3deg)}60%{opacity:1;transform:scaleX(.99) skewX(1deg)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fi{animation:fadeUp .55s both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
+.d4{animation-delay:.32s}.d5{animation-delay:.4s}.d6{animation-delay:.48s}.d7{animation-delay:.56s}
+</style>
+</head>
+<body>
+
+<div id="opening">
+  <div class="op-grid"></div>
+  <div class="op-vignette"></div>
+  <div class="lb lb-top"></div>
+  <div class="lb lb-bot"></div>
+  <div class="mark mark-tl"></div>
+  <div class="mark mark-tr"></div>
+  <div class="mark mark-bl"></div>
+  <div class="mark mark-br"></div>
+  <p class="op-eyebrow">— sumichannel —</p>
+  <div class="op-title-wrap">
+    <h1 class="op-title">sumichannel</h1>
+  </div>
+  <p class="op-tagline">sumichannel4821</p>
+  <p class="op-prompt">▶ tap to enter</p>
+</div>
+
+<div id="main">
+  <div class="main-bg-glow"></div>
+  <div class="m-corner m-tl"></div>
+  <div class="m-corner m-br"></div>
+  <p class="m-eyebrow fi d1">— sumichannel —</p>
+  <h1 class="m-title fi d2">sumi<span>channel</span></h1>
+  <div class="m-rule fi d3"></div>
+  <div class="vlist" id="vlist"></div>
+  <p class="m-foot fi d7">sumichannel4821</p>
+</div>
+
+<div id="mbg" onclick="closeBg(event)">
+  <div id="mbox">
+    <button class="mclose" onclick="closeModal()">✕</button>
+    <p class="mnum" id="mnum"></p>
+    <h2 class="mtitle" id="mtitle"></h2>
+    <div class="mrule"></div>
+    <p class="mdesc" id="mdesc"></p>
+    <a class="mplay" id="mplay" href="#" target="_blank" rel="noopener">▶ &nbsp; PLAY ON YOUTUBE</a>
+  </div>
+</div>
+
+<script>
+var vids=[
+  {
+    num:"01",
+    title:"Johrei TV news",
+    url:"https://youtu.be/WhxcFlpwKC0",
+    desc:"浄霊がアメリカの報道番組で紹介されたニュース映像。科学的医療と精神的ケアの融合、特に「浄霊」と呼ばれるエネルギー療法に焦点を当てています。難病が改善した実例や、NIHの資金援助を受けた祈りの効果に関する科学的研究を紹介しています。"
+  }
+  ,{
+    num:"02",
+    title:"長谷川唯、ロナウジーニョを超える",
+    url:"https://youtu.be/40HY_E24BA0",
+    desc:"Yui Hasegawa incredible skill — 女子サッカー選手・長谷川唯の卓越した技術を、往年の名選手ロナウジーニョと比較して称賛した動画。華麗なプレーの数々をご覧ください。"
+  }
+  ,{
+    num:"03",
+    title:"岡田式浄化療法",
+    url:"https://youtu.be/VnjnK4mo6Uc",
+    desc:"岡田式浄化療法に関する動画です。"
+  }
+  ,{
+    num:"04",
+    title:"「3」ってどんな数字？【数秘術】",
+    url:"https://youtu.be/M_Zsl52wd8Q",
+    desc:"「3」の意味や「3」を持つ人の特徴までガッツリ深掘り！数秘術の観点から数字「3」を詳しく解説した動画です。"
+  }
+  ,{
+    num:"05",
+    title:"【車のナンバー占い】開運車ナンバー",
+    url:"https://youtu.be/-EvaIMyS2Ic",
+    desc:"車ナンバー占い〜吉ナンバーの付け方★ラッキーナンバープレートとは〜。開運につながる車のナンバーの選び方を詳しく解説した動画です。"
+  }
+  ,{
+    num:"06",
+    title:"【マン島のやばい奴ら】狂気のライダー達",
+    url:"https://youtu.be/jGMiOkQRr9E",
+    desc:"公道300km/hオーバーのクレイジーオンボード＆スーパーバイクサウンド集。マン島TTレースの狂気のライダーたちを追った迫力満点の動画です。"
+  }
+  ,{
+    num:"07",
+    title:"DA17V エブリイ PC 新車紹介",
+    url:"https://youtu.be/yFORlJMmyfg",
+    desc:"SUZUKI EVERY PC（DA17V）の新車紹介動画。軽バンの定番エブリイPCをじっくり紹介しています。"
+  }
+  ,{
+    num:"08",
+    title:"酒井法子「夢冒険」Music Video",
+    url:"https://youtu.be/0ynrQXhHvgc",
+    desc:"酒井法子の名曲「夢冒険」のミュージックビデオ。懐かしい昭和アイドルポップスの世界観が楽しめる一曲です。"
+  }
+  ,{
+    num:"09",
+    title:"【10年後の医療の可能性？】波動医学とは何か",
+    url:"https://www.youtube.com/watch?v=wXAiFor-1c4&t=275s",
+    desc:"小田真嘉×船瀬俊介の対談動画。波動医学とは何か、10年後の医療の可能性について深く掘り下げた内容です。"
+  }
+  ,{
+    num:"10",
+    title:"病気の裏に潜む「体毒」｜小田真嘉×船瀬俊介",
+    url:"https://www.youtube.com/watch?v=qcaokTWO01U&t=2s",
+    desc:"船瀬俊介が語る真実。病気の裏に潜む「体毒」について、小田真嘉との対談形式で深く掘り下げた動画です。"
+  }
+  ,{
+    num:"11",
+    title:"【ここが痛い人！】自律神経を整える神セルフケア法",
+    url:"https://www.youtube.com/watch?v=NlbZjhl8EUA",
+    desc:"死ぬほど自律神経が乱れてる人必見！首こり・猫背・巻き肩・ストレートネックまで解消する超簡単なセルフケア法を紹介。自律神経を整えたい方におすすめの動画です。"
+  }
+  ,{
+    num:"12",
+    title:"飲むほど不調になる？市販薬の闇｜小田真嘉×船瀬俊介",
+    url:"https://youtu.be/sc9zgjxVcsg",
+    desc:"言ってはいけない市販薬の闇について、小田真嘉×船瀬俊介が対談。飲むほど不調になる薬の真実に迫った動画です。"
+  }
+  ,{
+    num:"13",
+    title:"「クンバハカ」の実践法と効果について〜中村天風〜",
+    url:"https://youtu.be/MDmj1mR-IEE",
+    desc:"中村天風が伝えた「クンバハカ」の実践法と効果について解説した動画。心身を整える独自の修練法を詳しく紹介しています。"
+  }
+  ,{
+    num:"14",
+    title:"Ys-II (PC-88) Opening \"TO MAKE THE END OF BATTLE\" / イース２ オープニング",
+    url:"https://youtu.be/665QNmKvWww",
+    desc:"PC-88版イースIIのオープニング曲「TO MAKE THE END OF BATTLE」。レトロゲーム黄金期を代表する名曲のひとつです。"
+  }
+  ,{
+    num:"15",
+    title:"マン島TTレースのヤバい奴ら｜命を賭ける狂気のサバイバルレース",
+    url:"https://youtu.be/Xs8mOSHRWAY",
+    desc:"命を賭ける「狂気のサバイバルレース」マン島TT。世界最危険と称される公道レースに挑むライダーたちの迫力映像です。"
+  }
+  ,{
+    num:"16",
+    title:"病気知らずで長生き５つの魔法の方法｜船瀬俊介",
+    url:"https://youtu.be/97-qh1F0u1k",
+    desc:"船瀬俊介さんが語る、病気知らずで長生きするための５つの魔法の方法。健康長寿のヒントが詰まった動画です。"
+  }
+  ,{
+    num:"17",
+    title:"Apple Watch Ultra 2 ブラック版実機動画｜アップルジン",
+    url:"https://www.youtube.com/shorts/KC7SY7EiMaw",
+    desc:"Apple Watch Ultra 2のブラック版実機動画。アップルジンによる詳細レビューです。"
+  }
+  ,{
+    num:"18",
+    title:"Apple Watch Ultra 3 実機動画",
+    url:"https://youtube.com/shorts/2MqcDF-OdoE",
+    desc:"Apple Watch Ultra 3の実機動画。最新モデルの外観や機能を詳しく紹介しています。"
+  }
+  ,{
+    num:"19",
+    title:"購入時は要注意！実は2種類ある黒糖の選び方",
+    url:"https://youtu.be/C-1d3vq60_U",
+    desc:"オンライン美・中華料理教室 Éclat Shifu（エクラシーフ）三村佳代による黒糖の選び方解説。実は2種類ある黒糖、購入時の注意点を詳しく紹介しています。"
+  }
+  ,{
+    num:"20",
+    title:"Cyndi Lauper - Girls Just Want to Have Fun (Live in Paris)",
+    url:"https://youtu.be/iS61LkCObFc",
+    desc:"Cyndi Lauperによる「Girls Just Want to Have Fun」のパリでのライブ映像。80年代ポップの女王が魅せる圧巻のステージです。"
+  }
+  ,{
+    num:"21",
+    title:"［HD］仮面ライダーBLACK RX LIVE version",
+    url:"https://youtu.be/50hgGwKHE1Y",
+    desc:"仮面ライダーBLACK RXのテーマ曲ライブバージョン。HD映像で蘇る昭和特撮の名曲です。"
+  }
+  ,{
+    num:"22",
+    title:"Michael Jackson - Billie Jean (Live at Madison Square Garden 2001)",
+    url:"https://youtu.be/HGDONU6doh8",
+    desc:"2001年マディソン・スクエア・ガーデンでのマイケル・ジャクソンによる「Billie Jean」ライブ映像。伝説のパフォーマンスをご覧ください。"
+  }
+  ,{
+    num:"23",
+    title:"松村邦洋の岡田彰布元タイガース監督ものまねが面白すぎる！",
+    url:"https://youtu.be/u6AS3chrAos",
+    desc:"松村邦洋さんによる岡田彰布元阪神タイガース監督のものまね。似すぎてて笑いが止まらない爆笑必至の動画です。"
+  }
+  ,{
+    num:"24",
+    title:"五十肩に死ぬほど効く、これをやってください。",
+    url:"https://youtu.be/WLwidUEzGmQ",
+    desc:"五十肩に効果抜群のセルフケア動画。つらい五十肩の痛みを和らげる方法を詳しく解説しています。"
+  }
+  ,{
+    num:"25",
+    title:"五十肩を消すなら腕をねじってください。",
+    url:"https://youtu.be/XWFyH2sGkWM",
+    desc:"五十肩を改善する「腕ねじり」メソッドを解説した動画。簡単な動作で五十肩の痛みにアプローチします。"
+  }
+  ,{
+    num:"26",
+    title:"日本人は便秘大国？腸を壊す習慣｜小田真嘉×船瀬俊介",
+    url:"https://youtu.be/UbhAm3BjZ40",
+    desc:"知らないとヤバい腸を壊す習慣について小田真嘉×船瀬俊介が対談。日本人に多い便秘の原因と腸の健康を守るヒントを解説しています。"
+  }
+  ,{
+    num:"27",
+    title:"【肘で投げる時代は終わった】体幹で投げる送球革命トレーニング",
+    url:"https://youtu.be/ZfPFaHI8jZQ",
+    desc:"誰でも球が伸びる！体幹で投げる送球革命トレーニング。肘への負担を減らしながら球威アップを目指す新世代の投球メソッドです。"
+  }
+  ,{
+    num:"28",
+    title:"【総集編】アーロンジャッジの指導者から学ぶ最速スイングの極意",
+    url:"https://youtu.be/LzCtTY6pF4s",
+    desc:"MLB最先端の打撃技術をこの1本で学べる総集編。アーロンジャッジの指導者から直接学ぶ最速スイングの極意。アメリカ突撃まとめです。"
+  }
+  ,{
+    num:"29",
+    title:"【飛ばない原因】当たり負けしない最強の打ち方",
+    url:"https://youtu.be/J2wM35vWonA",
+    desc:"スイングスピードは遅くていい？！当たり負けしない最強の打ち方を解説。飛ばない原因を解消する野球打撃トレーニング動画です。"
+  }
+  ,{
+    num:"30",
+    title:"人生ホームラン０の男が根鈴道場でアーチストに激変！究極の縦振りドリル",
+    url:"https://youtu.be/akvQTWuSlfM",
+    desc:"ホームランゼロの男が根鈴道場で究極の縦振りドリルを習得しアーチストに激変！長距離打者への変貌を遂げる感動の野球トレーニング動画です。"
+  }
+  ,{
+    num:"31",
+    title:"【日本の打撃崩壊】アーロンジャッジのひっくり返しバッティング全貌公開",
+    url:"https://youtu.be/eHIKpnh61es",
+    desc:"アーロンジャッジが実践するひっくり返しバッティングの全貌を公開。日本の打撃が180度変わる革命的な打撃理論。アメリカ突撃後編です。"
+  }
+  // 次の動画はここに追加
+];
+
+var genres=[
+  {label:"⛩ 浄霊・岡田式", nums:["01","03"]},
+  {label:"⚽ スポーツ", nums:["02","06","15","23","27","28","29","30","31"]},
+  {label:"🔢 占い・数秘術", nums:["04","05"]},
+  {label:"🏥 健康・医療", nums:["09","10","11","12","16","24","25","26"]},
+  {label:"🧘 精神・哲学", nums:["13"]},
+  {label:"🚗 乗り物・ガジェット", nums:["07","17","18"]},
+  {label:"🍳 料理・食", nums:["19"]},
+  {label:"🎵 音楽・エンタメ", nums:["08","14","20","21","22"]}
+];
+
+// numをキーにしたインデックスマップ
+var vidMap={};
+vids.forEach(function(v,i){vidMap[v.num]=i;});
+
+var list=document.getElementById('vlist');
+var ytSvg='<svg class="yticon" viewBox="0 0 24 24"><path class="ytpath" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>';
+
+genres.forEach(function(g){
+  var head=document.createElement('p');
+  head.className='genre-head fi d4';
+  head.textContent=g.label;
+  list.appendChild(head);
+  g.nums.forEach(function(num){
+    var i=vidMap[num];
+    if(i===undefined)return;
+    var v=vids[i];
+    var btn=document.createElement('button');
+    btn.className='vrow fi d5';
+    btn.innerHTML=ytSvg+
+      '<span class="vrow-num">'+v.num+'</span>'+
+      '<span class="vrow-label">'+v.title+'</span>'+
+      '<span class="vrow-arrow">→</span>';
+    (function(idx){btn.onclick=function(){openModal(idx)};})(i);
+    list.appendChild(btn);
+  });
+});
+
+function openModal(i){
+  playSelect();
+  var v=vids[i];
+  document.getElementById('mnum').textContent='NO. '+v.num;
+  document.getElementById('mtitle').textContent=v.title;
+  document.getElementById('mdesc').textContent=v.desc;
+  document.getElementById('mplay').href=v.url;
+  document.getElementById('mbg').classList.add('open');
+}
+function closeModal(){playClose();document.getElementById('mbg').classList.remove('open')}
+function closeBg(e){if(e.target===document.getElementById('mbg'))closeModal()}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+var op=document.getElementById('opening'),main=document.getElementById('main'),bgmOn=false;
+op.addEventListener('click',function(){
+  startBGM();
+  op.style.transition='opacity .9s';op.style.opacity='0';
+  setTimeout(function(){op.style.display='none';main.style.display='flex'},900);
+});
+
+var AC=window.AudioContext||window.webkitAudioContext,ctx=null;
+function startBGM(){
+  if(bgmOn)return;bgmOn=true;ctx=new AC();
+  var master=ctx.createGain();master.gain.value=0.14;master.connect(ctx.destination);
+  var conv=ctx.createConvolver(),rLen=ctx.sampleRate*3,rBuf=ctx.createBuffer(2,rLen,ctx.sampleRate);
+  for(var c=0;c<2;c++){var d=rBuf.getChannelData(c);for(var i=0;i<rLen;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rLen,2.2)}
+  conv.buffer=rBuf;var rg=ctx.createGain();rg.gain.value=0.35;conv.connect(rg);rg.connect(master);
+  var lpf=ctx.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=2200;lpf.connect(master);lpf.connect(conv);
+  var fs=ctx.currentTime+9.5;master.gain.setValueAtTime(0.14,fs);master.gain.linearRampToValueAtTime(0,fs+4);
+  [[55,.15],[110,.08],[82.4,.07],[164.8,.05]].forEach(function(p){
+    var o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=p[0];
+    var lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.25;lg.gain.value=p[0]*.004;
+    lfo.connect(lg);lg.connect(o.frequency);lfo.start();g.gain.value=p[1];o.connect(g);g.connect(lpf);o.start();
+  });
+  var s=60/68,t=ctx.currentTime+.1;
+  function kick(w){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(120,w);o.frequency.exponentialRampToValueAtTime(38,w+.14);g.gain.setValueAtTime(.8,w);g.gain.exponentialRampToValueAtTime(.001,w+.28);o.connect(g);g.connect(master);o.start(w);o.stop(w+.32);}
+  function hat(w,v){var b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.06),ctx.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;var src=ctx.createBufferSource();src.buffer=b;var g=ctx.createGain();g.gain.setValueAtTime(v,w);g.gain.exponentialRampToValueAtTime(.001,w+.06);var hpf=ctx.createBiquadFilter();hpf.type='highpass';hpf.frequency.value=7000;src.connect(hpf);hpf.connect(g);g.connect(master);src.start(w);}
+  var mel=[330,330,370,330,294,247,294,330],mi=0;
+  function note(w){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=mel[mi%mel.length];mi++;g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(.09,w+.08);g.gain.exponentialRampToValueAtTime(.001,w+1.2);o.connect(g);g.connect(lpf);o.start(w);o.stop(w+1.4);}
+  for(var b=0;b<4;b++){var bt=t+b*s*4;kick(bt);kick(bt+s*2);for(var h=0;h<8;h++)hat(bt+h*s*.5,h%2===0?.1:.055);if(b%2===0)note(bt+s*.5);}
+}
+function playSelect(){
+  if(!ctx)ctx=new AC();var t=ctx.currentTime;
+  [523,784].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.12,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.07+.12);o.connect(g);g.connect(ctx.destination);o.start(t+i*.07);o.stop(t+i*.07+.15);});
+}
+function playClose(){
+  if(!ctx)return;var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(523,t);o.frequency.exponentialRampToValueAtTime(262,t+.15);
+  g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.2);
+}
+</script>
+</body>
+</html>
